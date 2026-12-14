@@ -182,7 +182,7 @@
     if (npc) { readRumor(G, npc.rumor); return { used: false }; }
     if (c === 'A') { readRumor(G, R.cairns[idx(nx, ny)]); return { used: false }; }
     if (c === 'L') { NP.say(G, 'Landmark: the ' + G.landmark[R.id] + '.', 'info'); return { used: false }; }
-    if (t.exit) { NP.say(G, 'You take the path to ' + NP.rname(t.exit) + '.', 'info'); NP.enterRegion(G, t.exit, R.id); return { used: false, moved: true }; }
+    if (t.exit) { NP.say(G, 'You take the path to ' + NP.rname(t.exit) + '.', 'info'); NP.enterRegion(G, t.exit, R.id); return { used: false, entered: true }; }
     if (c === '>') {
       if (G.quest.hasRelic) { win(G, 'You carried the Sun Relic down from the mountain.'); return { used: false }; }
       NP.say(G, 'The way down. You cannot leave the mountain until the quest is done.', 'warn');
@@ -213,9 +213,9 @@
     }
     NP.say(G, 'You shove the ' + def.n + ' ' + dn(dx, dy) + '.', 'info');
     G.ev.push('shove');
-    const moved = NP.push(G, e, false, dx, dy, 1, 'shove');
+    NP.push(G, e, false, dx, dy, 1, 'shove');
     if (e.hp > 0) { e.stun = Math.max(e.stun, 1); e.intent = null; }
-    return { used: true, moved };
+    return { used: true };
   }
 
   function lineCells(R, a, b, max) {
@@ -324,19 +324,16 @@
     for (let k = 1; k <= 9; k++) {
       x += dx; y += dy;
       const c = NP.at(R, x, y), e = NP.enemyAt(R, x, y);
-      if (e && !gap.length) return ropePull(G, R, e, dx, dy);
       if (c === ':' || (c === 'w' && gap.length)) { gap.push({ x, y }); continue; }
-      if (gap.length) {
-        if (TILES[c].walk && gap.length <= 4 && (postNear(R, last.x, last.y) || postNear(R, x, y))) {
-          for (const g of gap) NP.setT(R, g.x, g.y, '=');
-          NP.say(G, 'You tie off the Rope: a narrow rope bridge now spans the gap.', 'good');
-          G.ev.push('bridge');
-          return { used: true };
-        }
-        if (e) return ropePull(G, R, e, dx, dy);
-        break;
+      if (gap.length && TILES[c].walk && gap.length <= 4 && (postNear(R, last.x, last.y) || postNear(R, x, y))) {
+        for (const g of gap) NP.setT(R, g.x, g.y, '=');
+        NP.say(G, 'You tie off the Rope: a narrow rope bridge now spans the gap.', 'good');
+        G.ev.push('bridge');
+        return { used: true };
       }
+      if (e) return ropePull(G, R, e, dx, dy);
       if (!TILES[c].walk) break;
+      gap = [];
       last = { x, y };
     }
     NP.say(G, 'Your rope finds nothing to tie to or yank. (Gaps need a post beside them.)', 'info');
@@ -346,11 +343,13 @@
   function ropePull(G, R, e, dx, dy) {
     const def = ENEMY[e.type];
     if (def.still || (def.heavy && e.stun <= 0)) { NP.say(G, 'The ' + def.n + ' is too heavy to yank. Stun it first.', 'warn'); return { used: true }; }
-    const p = G.p;
-    e.x = p.x + dx; e.y = p.y + dy;
-    e.stun = Math.max(e.stun, 1); e.intent = null; e.alert = 8;
+    const p = G.p, lx = p.x + dx, ly = p.y + dy, t = TILES[NP.at(R, lx, ly)];
     G.ev.push('shove');
-    NP.say(G, 'You yank the ' + def.n + ' across the gap to your feet. It is dazed.', 'good');
+    if (NP.enemyAt(R, lx, ly) || !(t.walk || t.pit || t.water)) { NP.say(G, 'The yank is blocked: there is no room at your feet.', 'warn'); return { used: true }; }
+    e.x = lx; e.y = ly;
+    if (t.pit || t.water) { killEnemy(G, R, e, 'is yanked off its feet and plunges into the chasm'); return { used: true }; }
+    e.stun = Math.max(e.stun, 1); e.intent = null; e.alert = 8;
+    NP.say(G, 'You yank the ' + def.n + ' across to your feet. It is dazed.', 'good');
     return { used: true };
   }
 
@@ -379,7 +378,7 @@
       case 'quick': res = doQuick(G); break;
       default: res = { used: false };
     }
-    if (res.moved && !G.over) { NP.computeVis(G); return true; }
+    if (res.entered) { NP.computeVis(G); return true; }
     if (res.used && !G.over) endTurn(G, res.extra || 0);
     else NP.computeVis(G);
     return !!res.used;

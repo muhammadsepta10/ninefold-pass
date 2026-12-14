@@ -448,6 +448,9 @@
   };
 
   // ---------------------------------------------------------------- sight, light and the journal
+  const BLOCKS = {};
+  for (const ch in TILES) if (TILES[ch].block) BLOCKS[ch] = true;
+
   function lineClear(R, x0, y0, x1, y1) {
     let x = x0, y = y0;
     const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
@@ -458,30 +461,35 @@
       if (e2 > -dy) { err -= dy; x += sx; }
       if (e2 < dx) { err += dx; y += sy; }
       if (x === x1 && y === y1) return true;
-      if (NP.tile(R, x, y).block) return false;
+      if (BLOCKS[R.t[y * W + x]]) return false;
     }
     return false;
   }
   NP.los = (R, a, b) => lineClear(R, a.x, a.y, b.x, b.y);
 
+  // Light sources of a region as [x, y, radius] triples: your Lantern, lit braziers, fire.
+  function lightsOf(G, R) {
+    const out = [];
+    if (G.p.gear.lantern) out.push([G.p.x, G.p.y, 3]);
+    for (const k in R.lit) out.push([k % W, (k / W) | 0, 4]);
+    for (const k in R.fire) out.push([k % W, (k / W) | 0, 2]);
+    return out;
+  }
+  const litBy = (lights, x, y) => { for (const l of lights) if (Math.max(Math.abs(x - l[0]), Math.abs(y - l[1])) <= l[2]) return true; return false; };
+
   NP.isLit = function (G, R, x, y) {
-    if (!R.dark) return true;
-    const p = G.p;
-    if (p.gear.lantern && NP.cheb({ x, y }, p) <= 3) return true;
-    for (const k in R.lit) { const bx = k % W, by = (k / W) | 0; if (NP.cheb({ x, y }, { x: bx, y: by }) <= 4) return true; }
-    for (const k in R.fire) { const bx = k % W, by = (k / W) | 0; if (NP.cheb({ x, y }, { x: bx, y: by }) <= 2) return true; }
-    return false;
+    return !R.dark || litBy(lightsOf(G, R), x, y);
   };
 
   NP.computeVis = function (G) {
     const R = G.R[G.cur], p = G.p;
     const vis = new Uint8Array(W * H);
-    const radius = R.dark ? (p.gear.lantern ? 7 : 2) : 22;
+    const dark = R.dark, radius = dark ? (p.gear.lantern ? 7 : 2) : 22;
+    const lights = dark ? lightsOf(G, R) : null;
     for (let y = Math.max(0, p.y - 22); y < Math.min(H, p.y + 23); y++) for (let x = Math.max(0, p.x - 22); x < Math.min(W, p.x + 23); x++) {
-      const d = NP.cheb({ x, y }, p);
-      if (d > 22) continue;
-      if (R.dark && d > radius && !NP.isLit(G, R, x, y)) continue;
-      if (d <= 1 || lineClear(R, p.x, p.y, x, y)) { vis[idx(x, y)] = 1; R.seen[idx(x, y)] = 1; }
+      const d = Math.max(Math.abs(x - p.x), Math.abs(y - p.y));
+      if (dark && d > radius && !litBy(lights, x, y)) continue;
+      if (d <= 1 || lineClear(R, p.x, p.y, x, y)) { vis[y * W + x] = 1; R.seen[y * W + x] = 1; }
     }
     G.vis = vis;
     NP.observe(G);

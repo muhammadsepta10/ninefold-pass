@@ -7,7 +7,7 @@ type Act = { k: string; [key: string]: any };
 const DIRS8: [number, number][] = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]];
 
 export interface BotRun {
-  result: 'win' | 'death' | 'stall';
+  result: 'win' | 'death' | 'stall' | 'capped'; // capped = still playing when the action budget ran out; stall = stuck
   turns: number;
   regions: number;
   cause: string;
@@ -223,6 +223,6 @@ export function playSeed(NP: Engine, seed: number, god: boolean, maxActions = 70
     if (same > 60) break;
   }
   const visited = Object.keys(G.visited).length;
-  if (!G.over) return { result: 'stall', turns: G.turn, regions: visited, cause: 'no end after ' + actions + ' actions', kind: G.quest.kind, site: G.quest.site, actions };
+  if (!G.over) return { result: actions >= maxActions ? 'capped' : 'stall', turns: G.turn, regions: visited, cause: (actions >= maxActions ? 'still playing after ' : 'stuck after ') + actions + ' actions', kind: G.quest.kind, site: G.quest.site, actions };
   return { result: G.over.kind, turns: G.turn, regions: visited, cause: G.over.cause || G.over.how, kind: G.quest.kind, site: G.quest.site, actions };
 }

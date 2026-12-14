@@ -40,13 +40,22 @@ async function main() {
       await send('Page.enable');
       await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 1000, deviceScaleFactor: 0.8, mobile: false });
       await send('Page.navigate', { url: 'file://' + root + 'game/index.html' + job.query });
-      let ready = false;
+      let ready = !job.query.includes('shot=');
       for (let i = 0; i < 60 && !ready; i++) {
         await sleep(100);
         const r = await send('Runtime.evaluate', { expression: 'window.__shotReady === true', returnByValue: true });
         ready = r?.result?.value === true;
       }
       if (!ready) console.log('warning: page never reported __shotReady:', job.query);
+      await sleep(150);
+      // KEYS="Enter,Enter,ArrowRight,g,r" presses these keys in the real page before the capture
+      for (const key of (process.env.KEYS ?? '').split(',').filter(Boolean)) {
+        const k = key === 'Comma' ? ',' : key;
+        const vk = ({ Enter: 13, Escape: 27, Backspace: 8, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, '.': 190, '?': 191 } as Record<string, number>)[k] ?? k.toUpperCase().charCodeAt(0);
+        await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, text: k.length === 1 ? k : k === 'Enter' ? '\r' : undefined, code: k, windowsVirtualKeyCode: vk });
+        await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: vk });
+        await sleep(60);
+      }
       await sleep(150);
       const shot = await send('Page.captureScreenshot', { format: 'jpeg', quality: Number(process.env.JPEG_Q ?? 80), captureBeyondViewport: false });
       mkdirSync(dirname(root + job.out), { recursive: true });

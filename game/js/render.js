@@ -356,19 +356,19 @@
       font(26, false); ctx.fillStyle = C.info; ctx.fillText('an ASCII roguelike of nine regions, one @, and a pass that changes behind you', 800, 215);
       font(25);
       const lines = [
-        ['Every enemy marks its next move on the map. Dodge it, block it, bait it, turn it around.', C.text],
-        ['Rope, Crampons, Lantern, Ice Axe, Horn and Fur Cloak open the way AND win fights.', C.text],
-        ['Each seed has one quest, five rumors and exactly one true clue you can check.', C.text],
-        ['Go back through a region and the pass has changed. Death is final.', C.text],
+        'Every enemy marks its next move on the map. Dodge, block, bait, turn it around.',
+        'Rope, Crampons, Lantern, Ice Axe, Horn and Fur Cloak open the way AND win fights.',
+        'Each seed has one quest, five rumors, and exactly one true clue you can check.',
+        'Go back through a region and the pass has changed. Death is final.',
       ];
-      lines.forEach((l, i) => text(14, 8 + i, l[0], l[1]));
+      lines.forEach((l, i) => text(10, 9 + i, l, C.text));
       panelBox(30, 14, 40, 5, 'SEED');
       text(33, 16, 'Seed: ' + S.seedText + (S.blink ? '_' : ' '), C.gold);
       text(33, 17, 'type digits   Enter = begin   R = random', C.dim);
-      text(14, 21, 'Move: arrows / WASD+X / HK / YUBN    . brace    s shove    t throw    g gear', C.info);
-      text(14, 22, 'q tonic   l look   i gear   j journal   m map   ? help   o sound on/off', C.info);
-      text(14, 27, 'Credits: all art is original ASCII drawn by code; sound is synthesized with WebAudio.', C.dim);
-      text(14, 28, 'No external art packs, fonts or libraries. Source: MIT licence.', C.dim);
+      text(10, 21, 'Move: arrows / WASD+X / HK / YUBN    . brace    s shove    t throw    g gear', C.info);
+      text(10, 22, 'q tonic   l look   i gear   j journal   m map   ? help   o sound on/off', C.info);
+      text(10, 27, 'Credits: all art is original ASCII drawn by code; sound is synthesized with WebAudio.', C.dim);
+      text(10, 28, 'No external art packs, fonts or libraries. Source: MIT licence.', C.dim);
     }
 
     function drawBriefing(S) {
@@ -422,7 +422,7 @@
       r++;
       text(x + 2, r++, 'THE PASS CHANGED', C.gold);
       const ch = G.changes.slice(-3);
-      if (!ch.length) text(x + 2, r++, 'nothing yet: go back through a region', C.dim);
+      if (!ch.length) for (const l of wrap('nothing yet: go back through a region', w - 4)) text(x + 2, r++, l, C.dim);
       for (const c of ch) for (const l of wrap(c.text, w - 4).slice(0, 2)) { if (r < y + h - 1) text(x + 2, r++, l, C.warn); }
     }
 
