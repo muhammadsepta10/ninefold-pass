@@ -55,7 +55,7 @@ Keys: arrows / `W A D` + `X` / `H K` / `Y U B N` move and attack, `.` brace, `s`
 
 - all 40 seeds generate nine regions and can collect all six gear items and reach their quest site
 - 999-HP bot (rules stress): 27 wins, 4 deaths (falls, charges off ledges), 5 still playing at the 7000-action cap, 4 stuck behind shield pairs
-- 30-HP bot (a real run): 4 wins, 35 deaths (Wolves 13, Slinger 8, Wolf Leader 7, Ice Wight 3), 1 stuck
+- 30-HP bot (a real run): 2 wins, 37 deaths (Wolves 14, Slinger 8, Wolf Leader 5, Ice Wight 4), 1 stuck
 
 A bot that never uses the answers listed above loses almost every real run; the game is meant to be played with the marks.
 
