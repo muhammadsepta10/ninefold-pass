@@ -121,7 +121,7 @@
   }
 
   function planWolf(G, R, e, t, claimed) {
-    if (NP.cheb(e, t) <= 1) { e.intent = { k: 'bite', tx: t.x, ty: t.y, tiles: [{ x: t.x, y: t.y }], txt: 'BITE ' + (ENEMY[e.type].dmg) + ' dmg (+1 per wolf beside you)' }; return; }
+    if (NP.cheb(e, t) <= 1) { e.intent = { k: 'bite', tx: t.x, ty: t.y, tiles: [{ x: t.x, y: t.y }], txt: 'BITE ' + (ENEMY[e.type].dmg) + ' dmg (+1 if flanked)' }; return; }
     let best = null, bs = 999;
     for (const [dx, dy] of NP.DIRS) {
       const nx = t.x + dx, ny = t.y + dy;
@@ -293,7 +293,7 @@
       }
       case 'bite': {
         let dmg = ENEMY[e.type].dmg;
-        if (e.type === 'wolf' || e.type === 'wolfL') dmg += R.enemies.filter((o) => o !== e && o.hp > 0 && (o.type === 'wolf' || o.type === 'wolfL') && NP.cheb(o, { x: it.tx, y: it.ty }) <= 1).length;
+        if ((e.type === 'wolf' || e.type === 'wolfL') && R.enemies.some((o) => o !== e && o.hp > 0 && (o.type === 'wolf' || o.type === 'wolfL') && NP.cheb(o, { x: it.tx, y: it.ty }) <= 1)) dmg += 1;
         doBlow(G, R, e, dmg);
         break;
       }
