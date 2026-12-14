@@ -1,0 +1,6 @@
+/* Ninefold Pass: the whole game is one canvas, scaled to fit the window. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05070c; }
+body { display: flex; align-items: center; justify-content: center; }
+#screen { display: block; background: #090d15; image-rendering: auto; }
+/* Read aloud, never shown. */
+#live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
